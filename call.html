@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전화로 바로 상담 · 차밥토크</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<style>
+body{margin:0;font:17px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#222;background:#f3d250;display:grid;place-items:center;min-height:100vh;text-align:center;word-break:keep-all}
+.box{background:#fff;border:2px solid #222;border-radius:18px;padding:28px 22px;max-width:340px;margin:16px}
+img{width:64px;height:64px}
+h1{font-size:21px;margin:10px 0 6px}
+p{margin:0 0 18px;color:#555}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:#222;color:#fff;font-weight:800;text-decoration:none;font-size:18px}
+a.btn:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
+a.sub{display:block;margin-top:14px;color:#222;font-weight:700}
+</style></head>
+<body>
+<div class="box">
+ <img src="logo.png" alt="">
+ <h1>차밥토크 전화 상담</h1>
+ <p>전화가 바로 연결돼요.<br>연결이 안 되면 아래 버튼을 눌러 주세요.</p>
+ <a class="btn" id="call" href="tel:010-7793-4806">📞 전화로 바로 상담</a>
+ <a class="sub" href="links.html?src=call">차밥토크 다른 채널 보기</a>
+</div>
+<script>
+// 휴대폰에서 열면 바로 전화 연결 (PC는 버튼만 보여줌)
+if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) setTimeout(() => { location.href = 'tel:010-7793-4806'; }, 300);
+</script>
+</body></html>
