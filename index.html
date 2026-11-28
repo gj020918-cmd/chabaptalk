@@ -95,6 +95,13 @@ footer b{color:#fff}
 .news .cover small{font-size:11px;font-weight:700}
 .news .cover span{font-size:22px}
 @media(max-width:600px){.news{grid-template-columns:1fr}.news .cover{display:none}}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
+.tabs button{min-width:64px;min-height:42px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--y)}
+.tabs button:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
+.strip{max-width:480px;margin:0 auto;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.strip img{display:block;width:100%;height:auto;aspect-ratio:4/5}
+.strip img+img{border-top:1px solid #eee}
 </style></head>
 <body>
 
@@ -165,11 +172,12 @@ footer b{color:#fff}
 <section id="toons">
 <h2>만화로 보기</h2>
 <p class="lead">"목줄 잡기" 시리즈. 전체 영상은 유튜브·인스타그램·틱톡 @chabap.talk</p>
-<div class="toons">
-<a href="toon.html?ep=1"><img src="toon/1-1.jpg" alt="목줄 잡기 1화 첫 컷"><div>목줄 잡기 1화</div></a>
-<a href="toon.html?ep=2"><img src="toon/2-1.jpg" alt="목줄 잡기 2화 첫 컷"><div>목줄 잡기 2화</div></a>
-<a href="toon.html?ep=3"><img src="toon/3-1.jpg" alt="목줄 잡기 3화 첫 컷"><div>목줄 잡기 3화</div></a>
+<div class="tabs" role="tablist" id="epTabs">
+<button type="button" role="tab" data-ep="1" aria-selected="true">1화</button>
+<button type="button" role="tab" data-ep="2" aria-selected="false">2화</button>
+<button type="button" role="tab" data-ep="3" aria-selected="false">3화</button>
 </div>
+<div class="strip" id="strip"></div>
 </section>
 
 
@@ -288,6 +296,15 @@ document.getElementById('copyQ').addEventListener('click', async () => {
 
 // 상담 버튼은 전화(tel:) 연결. 카톡 채널을 열면 CONSULT_URL로 버튼을 하나 더 두면 됨.
 if (BIZ_INFO) document.getElementById('bizInfo').textContent = BIZ_INFO + ' · ';
+}
+
+// 만화: 탭으로 1~3화를 이 자리에서 바로 봄
+{
+ const strip=document.getElementById('strip'), tabs=document.getElementById('epTabs');
+ const show=ep=>{strip.innerHTML=[1,2,3,4,5,6].map(c=>`<img src="toon/${ep}-${c}.jpg" width="1080" height="1350" loading="lazy" alt="목줄 잡기 ${ep}화 ${c}번째 컷">`).join('');
+  tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ep==ep))};
+ tabs.addEventListener('click',e=>{const b=e.target.closest('[data-ep]');if(b){show(b.dataset.ep);document.getElementById('toons').scrollIntoView({behavior:'smooth'})}});
+ show(1);
 }
 </script>
 </body></html>
