@@ -6,12 +6,13 @@
 (async () => {
   const q = new URLSearchParams(location.search), f = q.get('f') || '';
   const m = document.getElementById('m');
-  if (!/^[\w.-]+\.(mp4|png|jpg)$/.test(f) || !window.opener) { m.textContent = '전달할 수 없어요'; return; }
+  const to = window.opener || (window.parent !== window ? window.parent : null);
+  if (!/^[\w.-]+\.(mp4|png|jpg)$/.test(f) || !to) { m.textContent = '전달할 수 없어요'; return; }
   try {
     const b = await (await fetch(f + '?v=' + Date.now())).blob();
-    window.opener.postMessage({ chabapFile: f, blob: b }, '*');
+    to.postMessage({ chabapFile: f, blob: b }, '*');
     m.textContent = '전달했어요. 이 창은 닫아도 돼요.';
-    setTimeout(() => window.close(), 800);
+    if (window.opener) setTimeout(() => window.close(), 800);
   } catch (e) { m.textContent = '실패: ' + e.message; }
 })();
 </script></body></html>
