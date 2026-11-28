@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>차밥토크 파일 전달</title><meta name="robots" content="noindex"></head>
+<body style="font:16px sans-serif;padding:20px">
+<p id="m">파일을 준비하는 중…</p>
+<script>
+// 업로드 도우미: 이 사이트(brand/ 폴더) 안의 파일만 받아서, 이 창을 연 페이지로 넘겨줍니다.
+(async () => {
+  const q = new URLSearchParams(location.search), f = q.get('f') || '';
+  const m = document.getElementById('m');
+  if (!/^[\w.-]+\.(mp4|png|jpg)$/.test(f) || !window.opener) { m.textContent = '전달할 수 없어요'; return; }
+  try {
+    const b = await (await fetch(f + '?v=' + Date.now())).blob();
+    window.opener.postMessage({ chabapFile: f, blob: b }, '*');
+    m.textContent = '전달했어요. 이 창은 닫아도 돼요.';
+    setTimeout(() => window.close(), 800);
+  } catch (e) { m.textContent = '실패: ' + e.message; }
+})();
+</script></body></html>
