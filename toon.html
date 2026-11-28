@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목줄 잡기 · 차밥토크 만화</title>
+<meta name="description" content="중고차 매장에서 실제로 벌어지는 할부 이야기, 만화 '목줄 잡기'.">
+<link rel="icon" href="logo.png">
+<style>
+/* 만화 보기: toon.html?ep=1|2|3  (컷 이미지는 toon/<화>-<컷>.jpg) */
+:root{color-scheme:light;--y:#f3d250;--ink:#222;--g:#5f5f5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink);background:#fff;word-break:keep-all}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink)}
+nav .w{max-width:560px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:10px;height:56px}
+nav .logo{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;color:inherit}
+nav .logo img{width:30px;height:30px}
+.eps{margin-left:auto;display:flex;gap:6px}
+.eps a{min-width:44px;min-height:36px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:999px;text-decoration:none;color:inherit;font-weight:700;font-size:14px;padding:0 10px}
+.eps a[aria-current]{background:var(--y)}
+main{max-width:560px;margin:0 auto}
+h1{font-size:22px;text-align:center;margin:22px 14px 4px}
+.sub{text-align:center;color:var(--g);margin:0 14px 18px;font-size:15px}
+.cuts img{display:block;width:100%;height:auto;border-top:1px solid #eee;background:#fafafa;aspect-ratio:4/5}
+.end{background:var(--y);border-top:2px solid var(--ink);padding:28px 18px 40px;text-align:center}
+.end h2{margin:0 0 6px;font-size:21px}
+.end p{margin:0 0 18px}
+.btns{display:grid;gap:10px;max-width:380px;margin:0 auto}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:2px solid var(--ink);font-weight:800;text-decoration:none;color:var(--ink);background:#fff;font-size:16px}
+.btn.k{background:var(--ink);color:#fff}
+.btn:focus-visible,.eps a:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
+.nextep{margin-top:16px;font-weight:700}
+</style></head>
+<body>
+<nav><div class="w">
+ <a class="logo" id="home" href="links.html"><img src="logo.png" alt="">차밥토크</a>
+ <div class="eps" id="eps"></div>
+</div></nav>
+<main>
+ <h1 id="t"></h1>
+ <p class="sub" id="s"></p>
+ <div class="cuts" id="cuts"></div>
+ <div class="end">
+  <h2>도장 찍기 전에, 같이 따져봐요</h2>
+  <p>내 점수 구간 금리부터 확인해 보세요.</p>
+  <div class="btns">
+   <a class="btn k" data-src href="진단.html">3분 할부·리스 진단</a>
+   <a class="btn" href="tel:010-7793-4806">📞 전화로 바로 상담</a>
+   <a class="btn" data-src href="계산기.html?mode=loan">할부·리스 계산</a>
+  </div>
+  <div class="nextep" id="next"></div>
+ </div>
+</main>
+<script>
+{
+ const EPS = {
+  1:{t:'"원래 할부 안 나오시는 분인데…"', s:'안 된다던 할부가, 갑자기 오늘만 된다고?'},
+  2:{t:'"고객님 점수로는 어디서도 안 나와요"', s:'집에 와서 직접 조회해 봤더니…'},
+  3:{t:'"제가 나오게 해드렸어요"', s:'고마운 마음이 드는 순간, 서류가 나온다'}
+ };
+ const q = new URLSearchParams(location.search);
+ let ep = +q.get('ep'); if (!EPS[ep]) ep = 1;
+ const src = (q.get('src')||'').match(/^[a-z]{2,6}$/) ? q.get('src') : '';
+ const withSrc = h => { if(!src) return h; const [p,hs]=h.split('#'); return p+(p.includes('?')?'&':'?')+'src='+src+(hs?'#'+hs:''); };
+ const circled = '①②③';
+ document.title = `목줄 잡기 ${circled[ep-1]} · 차밥토크 만화`;
+ document.getElementById('t').textContent = `목줄 잡기 ${circled[ep-1]} ${EPS[ep].t}`;
+ document.getElementById('s').textContent = EPS[ep].s;
+ document.getElementById('cuts').innerHTML = [1,2,3,4,5,6].map(c =>
+  `<img src="toon/${ep}-${c}.jpg" width="1080" height="1350" alt="목줄 잡기 ${ep}화 ${c}번째 컷" ${c>1?'loading="lazy"':''}>`).join('');
+ document.getElementById('eps').innerHTML = [1,2,3].map(n =>
+  `<a href="${withSrc('toon.html?ep='+n)}"${n===ep?' aria-current="page"':''}>${n}화</a>`).join('');
+ document.getElementById('next').innerHTML = ep<3
+  ? `<a class="btn" href="${withSrc('toon.html?ep='+(ep+1))}">다음 화 보기 → ${ep+1}화</a>`
+  : `<a class="btn" href="${withSrc('toon.html?ep=1')}">처음부터 다시 보기 → 1화</a>`;
+ document.querySelectorAll('a[data-src]').forEach(a => a.href = withSrc(a.getAttribute('href')));
+ document.getElementById('home').href = withSrc('links.html');
+}
+</script>
+</body></html>
