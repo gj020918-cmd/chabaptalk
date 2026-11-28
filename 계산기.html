@@ -67,7 +67,18 @@ details.more[open]{padding-bottom:14px}
 
 /* 결과 */
 .res{position:sticky;top:76px}
-.res .lab{font-weight:800;font-size:18px}
+.res .lab{font-weight:800;font-size:16px;background:var(--ink);color:#fff;border-radius:6px;padding:1px 9px}
+.say{font-size:19px;font-weight:600;margin:12px 0 0;line-height:1.5}
+.say b{box-shadow:inset 0 -.45em var(--y)}
+.rnote{font-size:15px;color:var(--g);margin:0 0 14px}
+.rnote:empty{display:none}
+.sum{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.sum li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.sum li span{font-weight:700;font-size:16px;flex:1 1 8.5em}
+.sum li span small{display:block;font-weight:500;font-size:14px;color:var(--g)}
+.sum li b{font-size:19px;white-space:nowrap;text-align:right;margin-left:auto;font-variant-numeric:tabular-nums}
+.sum li.int{background:#fff0ee}.sum li.int b{color:#b42318}
+.sum li.tot{background:var(--y);border:2px solid var(--ink)}.sum li.tot b{font-size:21px}
 .big{font-weight:800;font-size:clamp(34px,8vw,46px);line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .exact{font-size:16px;color:var(--g);margin:0 0 4px}
 .bsub{font-size:16px;margin:0 0 16px;font-weight:600}
@@ -199,13 +210,12 @@ details.sch summary{cursor:pointer;min-height:48px;display:flex;align-items:cent
   </section>
 
   <section class="card res" id="result" aria-live="polite" aria-label="계산 결과">
-   <span class="lab" id="biglab">매달 내는 돈</span>
+   <span class="lab">계산 결과</span>
+   <p class="say" id="say">-</p>
    <p class="big" id="big">-</p>
    <p class="exact" id="exact"></p>
-   <p class="bsub" id="bigsub">-</p>
-   <div class="stack" id="stack" role="img" aria-label="총 내는 돈 구성"></div>
-   <div class="legend" id="legend"></div>
-   <div class="total"><span>다 갚으면 총 내는 돈</span><b id="total">-</b></div>
+   <p class="rnote" id="rnote"></p>
+   <ul class="sum" id="sum"></ul>
    <div class="truth"><p id="truth">-</p></div>
    <div class="acts">
     <a class="btn call2" href="tel:010-7793-4806">📞 이 금리 괜찮은지 전화로 물어보기</a>
@@ -296,48 +306,44 @@ function render(){
   const rateTxt=s.lo===s.hi?`연 ${s.lo}%`:`연 ${s.lo}~${s.hi}%`;
 
   const P=s.price-s.down;
-  let segs,legend,mlo,mhi,truth,copyLines;
+  let sumRows=[],mlo,mhi,truth,copyLines;
   if(mode==='loan'){
     mlo=pmt(P,s.lo,s.n);mhi=pmt(P,s.hi,s.n);
     const ilo=Math.max(mlo*s.n-P,0),ihi=Math.max(mhi*s.n-P,0);
     const tlo=s.down+P+ilo+s.fee,thi=s.down+P+ihi+s.fee;
-    $('biglab').textContent='매달 내는 돈';
-    $('big').textContent=P>0?bigRng(mlo,mhi):'0원';
-    $('exact').textContent=P>0?'정확히 '+rng(mlo,mhi,fmtW):'';
-    $('bigsub').textContent=`빌리는 돈 ${fmtM(P)} · ${s.n}개월 · ${rateTxt}`;
-    segs=[['s-down',s.down],['s-loan',P],['s-int',ilo],['s-range',ihi-ilo],['s-fee',s.fee]];
-    legend=[['var(--down)','선수금',fmtM(s.down)],['var(--loan)','빌리는 돈',fmtM(P)],['var(--int)','총이자',rng(ilo,ihi,fmtM)]];
-    if(s.fee>0)legend.push(['var(--fee)','추가 비용',fmtM(s.fee)]);
-    $('total').textContent=rng(tlo,thi,fmtM);
+    $('say').innerHTML=P>0?`<b>${fmtM(s.price)}</b> 차를 <b>${s.n}개월</b> 할부로 사면, 매달`:'빌릴 돈이 없어요. 선수금이 차 가격과 같거나 커요.';
+    $('big').textContent=P>0?'약 '+bigRng(mlo,mhi):'0원';
+    $('exact').textContent=P>0?'(정확히 '+rng(mlo,mhi,fmtW)+')':'';
+    sumRows=[['처음에 내는 돈','선수금',fmtM(s.down)],['빌리는 돈','차값 − 선수금',fmtM(P)],['이자로 더 내는 돈',`${s.n}개월 동안`,rng(ilo,ihi,fmtM),'int']];
+    if(s.fee>0)sumRows.push(['추가 비용','딜러가 말한 비용',fmtM(s.fee)]);
+    sumRows.push(['다 갚으면 총',`차값${s.fee>0?' + 추가 비용':''} + 이자`,rng(tlo,thi,fmtM),'tot']);
     const flat=P/s.n;
-    truth=P<=0?'빌릴 돈이 없어요. 선수금이 차 가격과 같거나 커요.':`차값만 ${s.n}개월로 나누면 매달 <strong>${fmtW(flat)}</strong>이에요. 실제로는 이자 때문에 매달 <strong>${rng(mlo-flat,mhi-flat,fmtW)}</strong>씩 더 내고, 다 갚으면 이자만 <strong>${rng(ilo,ihi,fmtM)}</strong>이에요.`;
+    truth=P<=0?'':`이자 없이 차값만 나누면 매달 <strong>${man(flat)} 원</strong>이에요. 이자 때문에 매달 <strong>${rng(mlo-flat,mhi-flat,v=>man(v)+' 원')}</strong>을 더 내는 거예요.`;
     copyLines=[`[할부 계산 결과]`,`차량 ${fmtM(s.price)} / 선수금 ${fmtM(s.down)} / ${s.n}개월 / ${rateTxt}`,`매달 ${rng(mlo,mhi,fmtW)}`,`총이자 ${rng(ilo,ihi,fmtM)}`,`총 내는 돈 ${rng(tlo,thi,fmtM)}`];
   }else{
     const D=s.price*s.dep/100,Pre=s.price*s.pre/100,RV=s.price*s.rv/100;
     const net=s.price-D-Pre,endv=RV-D;
     const lp=ar=>{const r=ar/1200;if(r===0)return (net-endv)/s.n;return (net-endv/(1+r)**s.n)*r/(1-(1+r)**-s.n)};
     mlo=lp(s.lo);mhi=lp(s.hi);
-    $('biglab').textContent='매달 내는 리스료';
     $('deptxt').textContent=`보증금 ${fmtM(D)} · 선납금 ${fmtM(Pre)} · 끝나고 살 때 ${fmtM(RV)}`;
     const bad=D>RV?'보증금이 잔존가치보다 커요. 보증금을 잔존가치 이하로 넣어 주세요.':(Pre+RV>=s.price||mlo<=0)?'선납금과 잔존가치를 합친 금액이 차 가격보다 커요. 둘 중 하나를 줄여 보세요.':'';
-    if(bad){$('big').textContent='-';$('exact').textContent='';$('bigsub').textContent=bad;$('stack').innerHTML='';$('legend').innerHTML='';$('total').textContent='-';$('truth').textContent='';$('mobv').textContent='-';drawTerms(s,P);return}
+    if(bad){$('say').textContent=bad;$('big').textContent='-';$('exact').textContent='';$('rnote').textContent='';$('sum').innerHTML='';$('truth').textContent='';$('mobv').textContent='-';drawTerms(s,P);return}
     const ret=m=>Pre+m*s.n+s.fee,buy=m=>ret(m)+RV;
-    $('big').textContent=bigRng(mlo,mhi);
-    $('exact').textContent='정확히 '+rng(mlo,mhi,fmtW);
-    $('bigsub').textContent=`처음 내는 돈 ${fmtM(D+Pre)} · ${s.n}개월 · ${rateTxt}`;
+    $('say').innerHTML=`<b>${fmtM(s.price)}</b> 차를 <b>${s.n}개월</b> 리스하면, 매달`;
+    $('big').textContent='약 '+bigRng(mlo,mhi);
+    $('exact').textContent='(정확히 '+rng(mlo,mhi,fmtW)+')';
     const ilo=Math.max(buy(mlo)-s.price-s.fee,0),ihi=Math.max(buy(mhi)-s.price-s.fee,0);
-    segs=[['s-down',Pre],['s-dep',D],['s-loan',s.price-Pre-RV],['s-int',ilo],['s-range',ihi-ilo],['s-buy',RV-D],['s-fee',s.fee]];
-    legend=[['var(--loan)','리스료 중 차값',fmtM(s.price-Pre-RV)],['var(--int)','리스 이자',rng(ilo,ihi,fmtM)],['repeating-linear-gradient(135deg,var(--dep) 0 3px,#cfdff2 3px 6px)','보증금(돌려받음)',fmtM(D)],['var(--buy)','살 때 더 낼 돈',fmtM(RV-D)]];
-    if(Pre>0)legend.unshift(['var(--down)','선납금',fmtM(Pre)]);
-    if(s.fee>0)legend.push(['var(--fee)','추가 비용',fmtM(s.fee)]);
-    $('total').innerHTML=`반납하면 ${rng(ret(mlo),ret(mhi),fmtM)}<br>내 차로 사면 ${rng(buy(mlo),buy(mhi),fmtM)}`;
+    sumRows=[['처음에 내는 돈',`보증금 ${fmtM(D)}${Pre>0?' + 선납금 '+fmtM(Pre):''}`,fmtM(D+Pre)],
+      ['끝나고 반납하면 총','보증금은 돌려받아요',rng(ret(mlo),ret(mhi),fmtM)],
+      ['끝나고 내 차로 사면 총',`살 때 ${fmtM(RV-D)} 더 내요`,rng(buy(mlo),buy(mhi),fmtM),'tot'],
+      ['그중 이자','내 차로 살 때 기준',rng(ilo,ihi,fmtM),'int']];
+    if(s.fee>0)sumRows.splice(1,0,['추가 비용','딜러가 말한 비용',fmtM(s.fee)]);
     const LP=s.price-D-Pre,lm=pmt(LP,s.hi,s.n),ltot=D+Pre+lm*s.n+s.fee;
-    truth=`보증금 <strong>${fmtM(D)}</strong>은 반납하면 돌려받고, 사면 살 때 내는 돈에서 빠져서 <strong>${fmtM(RV-D)}</strong>만 더 내요. 같은 ${fmtM(D+Pre)}을 선수금으로 내고 할부하면 매달 <strong>${fmtW(lm)}</strong>, 총 <strong>${fmtM(ltot)}</strong>이에요(높은 금리 기준). 리스로 사면 총 <strong>${fmtM(buy(mhi))}</strong>이에요.`;
+    truth=`같은 ${fmtM(D+Pre)}을 선수금으로 내고 <b>할부</b>로 사면 매달 <strong>${man(lm)} 원</strong>, 총 <strong>${fmtM(ltot)}</strong>이에요(높은 금리 기준). 리스로 사면 총 <strong>${fmtM(buy(mhi))}</strong>이라, 둘 다 계산해 보고 정하세요.`;
     copyLines=[`[리스 계산 결과]`,`차량 ${fmtM(s.price)} / 보증금 ${s.dep}% / 선납금 ${s.pre}% / 잔존가치 ${s.rv}% / ${s.n}개월 / ${rateTxt}`,`매달 리스료 ${rng(mlo,mhi,fmtW)}`,`처음 내는 돈 ${fmtM(D+Pre)} (보증금은 끝나면 돌려받음)`,`반납 시 총 ${rng(ret(mlo),ret(mhi),fmtM)}`,`살 때 총 ${rng(buy(mlo),buy(mhi),fmtM)}`];
   }
-  const sum=segs.reduce((a,x)=>a+Math.max(x[1],0),0)||1;
-  $('stack').innerHTML=segs.filter(x=>x[1]>0).map(x=>`<div class="${x[0]}" style="width:${x[1]/sum*100}%"></div>`).join('');
-  $('legend').innerHTML=legend.map(l=>`<div><span><i style="background:${l[0]}"></i>${l[1]}</span><b>${l[2]}</b></div>`).join('');
+  $('rnote').textContent=s.lo===s.hi?`금리 연 ${s.lo}% 기준이에요.`:`금리가 연 ${s.lo}~${s.hi}% 구간이라 범위로 보여요. 앞 숫자는 금리를 잘 받았을 때예요.`;
+  $('sum').innerHTML=sumRows.map(r=>`<li class="${r[3]||''}"><span>${r[0]}<small>${r[1]}</small></span><b>${r[2]}</b></li>`).join('');
   $('truth').innerHTML=truth;
   $('moblab').textContent=mode==='loan'?'매달 내는 돈':'매달 내는 리스료';
   $('mobv').textContent=(mode==='loan'&&P<=0)?'0원':bigRng(mlo,mhi);
