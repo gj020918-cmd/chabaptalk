@@ -30,6 +30,14 @@ main{max-width:460px;margin:0 auto;padding:36px 18px 48px}
 .toons img{width:100%;aspect-ratio:4/5;object-fit:cover;border:2px solid var(--ink);border-radius:10px;display:block;background:#fff;margin-bottom:4px}
 .l:focus-visible,.toons a:focus-visible{outline:3px solid #2a6df4;outline-offset:3px}
 footer{text-align:center;font-size:12px;color:#5a4a00;margin-top:26px;line-height:1.6}
+
+/* ── PC 버전 ── */
+@media(min-width:900px){
+ main{max-width:860px;padding-top:56px}
+ .links2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ .l.main{grid-column:1 / -1}
+ .toons{max-width:600px;margin:0 auto}
+}
 </style></head>
 <body><main>
  <div class="top">
@@ -39,6 +47,7 @@ footer{text-align:center;font-size:12px;color:#5a4a00;margin-top:26px;line-heigh
   <span class="who">저신용·회생 고객 구매 상담</span>
  </div>
 
+ <div class="links2">
  <a class="l main" data-src href="진단.html"><i>✅</i><div><b>3분 할부·리스 진단</b><span>내 점수 구간 금리 · 지금 준비할 것</span></div></a>
  <a class="l" href="tel:010-7793-4806"><i>📞</i><div><b>전화로 바로 상담</b><span>받은 견적 들고 전화 주세요</span></div></a>
  <a class="l" data-src href="계산기.html?mode=loan"><i>🧮</i><div><b>할부 계산</b><span>월 납입 말고 총 내는 돈</span></div></a>
@@ -48,6 +57,7 @@ footer{text-align:center;font-size:12px;color:#5a4a00;margin-top:26px;line-heigh
 
  <a class="l" href="https://www.youtube.com/@chabaptalk" target="_blank" rel="noopener"><i>▶️</i><div><b>유튜브 @chabaptalk</b><span>만화 쇼츠·할부 이야기 영상</span></div></a>
  <a class="l" href="https://www.instagram.com/chabap.talk/" target="_blank" rel="noopener"><i>📷</i><div><b>인스타그램 @chabap.talk</b><span>새 만화·영상 먼저 보기</span></div></a>
+ </div>
 
  <div class="sec">만화 · 목줄 잡기</div>
  <div class="toons">

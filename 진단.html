@@ -122,6 +122,23 @@ footer b{color:#fff}
 .news .cover small{font-size:11px;font-weight:700}
 .news .cover span{font-size:22px}
 @media(max-width:600px){.news{grid-template-columns:1fr}.news .cover{display:none}}
+
+/* ── PC 버전 (넓은 화면에서만, 휴대폰은 그대로) ── */
+@media(min-width:1000px){
+ .w{max-width:1080px}
+ .hero .w{padding-top:80px;padding-bottom:80px}
+ section{padding:72px 0}
+ .myth{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .myth div{grid-template-columns:1fr;align-content:start}
+ .myth i,.myth s,.myth b{grid-column:1;grid-row:auto}
+ .qs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #f{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ #f .step{margin-bottom:16px}
+ .sol{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+ #result{padding:32px}
+ .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .todo{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+}
 </style></head>
 <body>
 <nav><div class="w">

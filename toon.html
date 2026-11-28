@@ -28,6 +28,15 @@ h1{font-size:22px;text-align:center;margin:22px 14px 4px}
 .btn.k{background:var(--ink);color:#fff}
 .btn:focus-visible,.eps a:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
 .nextep{margin-top:16px;font-weight:700}
+
+/* ── PC 버전: 컷을 3칸씩 두 줄로 ── */
+@media(min-width:900px){
+ nav .w,main{max-width:1100px}
+ h1{font-size:28px;margin-top:32px}
+ .cuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px}
+ .cuts img{border:2px solid var(--ink);border-radius:12px}
+ .end{margin-top:32px}
+}
 </style></head>
 <body>
 <nav><div class="w">
