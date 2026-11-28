@@ -238,7 +238,7 @@ footer b{color:#fff}
 // 나중에 채울 값: 상담·커뮤니티 주소, 소속 상사·종사원 정보
 const CONSULT_URL = '';
 const COMMUNITY_URL = '';
-const BIZ_INFO = ''; // 예: '소속 ○○모터스 · 종사원 홍길동 · 종사원증 번호 ○○○ · 주소 ○○'
+const BIZ_INFO = '소속 (주)굿카 · 자동차매매 종사원 강준우 · 사원증 번호 GC26-05115 (경기도자동차매매사업조합)';
 
 const FAQ = [
  ['할부','왜 "원래 할부 안 나오시는 분"이라고 해요?',
@@ -295,7 +295,7 @@ document.getElementById('copyQ').addEventListener('click', async () => {
 });
 
 // 상담 버튼은 전화(tel:) 연결. 카톡 채널을 열면 CONSULT_URL로 버튼을 하나 더 두면 됨.
-if (BIZ_INFO) document.getElementById('bizInfo').textContent = BIZ_INFO + ' · ';
+if (BIZ_INFO) document.getElementById('bizInfo').innerHTML = BIZ_INFO.replace(/[&<>]/g,'') + '<br>';
 }
 
 // 만화: 탭으로 1~3화를 이 자리에서 바로 봄
