@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3분 할부·리스 진단 — 차밥토크</title>
+<meta name="description" content="신용이 낮아도 중고차 할부·리스 나올까? 차 사기 전에 3분 진단으로 내 금리 범위와 준비할 것을 확인하세요.">
+<style>
+/* 흐름: 질문 → 오해 깨기 → 고객의 4가지 질문 → 3분 진단 → 해결법(할부·이자·리스) → 차밥토크가 돕는 방법 → 상담
+   톤·색은 index.html과 같음: 흰 바탕·먹색 펜선·노랑 #f3d250 */
+:root{color-scheme:light;--y:#f3d250;--ink:#222;--g:#5f5f5f;--line:#e8e8e8;--soft:#fafafa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink);background:#fff;word-break:keep-all;overflow-x:clip}
+.w{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
+a{color:inherit}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink)}
+nav .w{display:flex;align-items:center;gap:12px;height:58px;max-width:960px}
+nav .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;text-decoration:none}
+nav .logo img{width:34px;height:34px}
+nav .go{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:16px;border:2px solid var(--ink);cursor:pointer;font-family:inherit;background:#fff;color:var(--ink)}
+.btn.k{background:var(--ink);color:#fff}
+.btn.s{min-height:40px;padding:0 14px;font-size:14px}
+.btn:focus-visible,.opt input:focus-visible+span{outline:3px solid #2a6df4;outline-offset:2px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,4.4vw,32px);line-height:1.25;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+.lead{color:var(--g);margin:0 0 26px}
+.small{font-size:13px;color:var(--g)}
+.hl{box-shadow:inset 0 -.45em var(--y)}
+
+/* 1. 질문 */
+.hero{background:var(--y);border-bottom:2px solid var(--ink);text-align:center}
+.hero .w{padding-top:56px;padding-bottom:56px}
+.hero .q{font-size:clamp(34px,8vw,58px);line-height:1.15;font-weight:800;margin:0 0 18px;text-wrap:balance}
+.hero p{font-size:18px;margin:0 0 26px}
+.bubble{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:6px 16px;font-weight:700;margin-bottom:18px;position:relative}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-10px;width:16px;height:16px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+
+/* 2. 오해 깨기 */
+.myth{display:grid;gap:12px}
+.myth div{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
+.myth s{color:#999;text-decoration-thickness:2px;grid-column:2}
+.myth b{grid-column:2;font-size:17px}
+.myth i{grid-row:1/3;font-style:normal;font-size:22px;font-weight:800;width:38px;height:38px;border-radius:50%;background:var(--y);border:2px solid var(--ink);display:grid;place-items:center}
+
+/* 3. 4가지 질문 */
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qs a{display:block;border:2px solid var(--ink);border-radius:14px;padding:18px;text-decoration:none;background:#fff;transition:transform .15s}
+.qs a:hover{transform:translateY(-2px);background:var(--soft)}
+.qs b{display:block;font-size:18px;margin-bottom:4px}
+.qs span{font-size:14px;color:var(--g)}
+
+/* 4. 진단 */
+#diag{background:var(--soft)}
+.step{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;margin-bottom:14px}
+.step legend{font-weight:800;font-size:17px;padding:0;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.step legend em{font-style:normal;background:var(--ink);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px}
+fieldset{border:0;margin:0;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:inline-flex;align-items:center;min-height:44px;border:2px solid var(--ink);border-radius:999px;padding:0 16px;font-weight:600;font-size:15px;cursor:pointer;background:#fff}
+.opt input:checked+span{background:var(--y)}
+.prog{height:10px;border:2px solid var(--ink);border-radius:99px;background:#fff;margin:0 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--y);transition:width .25s}
+#result{display:none;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:24px;margin-top:22px}
+#result.on{display:block}
+#result .big{font-size:clamp(30px,7vw,44px);font-weight:800;line-height:1.1;margin:4px 0 6px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.kv div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.kv small{display:block;color:var(--g);font-size:13px}
+.kv b{font-size:19px}
+.todo{list-style:none;padding:0;margin:14px 0 18px}
+.todo li{border-top:1px solid var(--line);padding:12px 0 12px 34px;position:relative}
+.todo li::before{content:'✓';position:absolute;left:0;top:11px;width:24px;height:24px;border-radius:50%;background:var(--y);border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800}
+.todo b{display:block}
+.todo span{color:var(--g);font-size:15px}
+.warn{border-left:4px solid var(--ink);background:#fff8d6;padding:12px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:12px 0}
+
+/* 5. 해결법 */
+.sol{counter-reset:s}
+.sol>div{border-top:2px solid var(--ink);padding:18px 0 6px 48px;position:relative}
+.sol>div::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:16px;width:34px;height:34px;border-radius:50%;background:var(--y);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800}
+.sol p{margin:0 0 10px;color:#333}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+.cmp th,.cmp td{border:2px solid var(--ink);padding:10px;text-align:left;vertical-align:top}
+.cmp th{background:var(--y)}
+.cmp td:first-child{font-weight:700;background:var(--soft);white-space:nowrap}
+.ex{background:var(--soft);border-radius:12px;padding:14px 16px;margin:6px 0 14px;font-size:15px}
+.ex b{font-size:17px}
+
+/* 6. 돕는 방법 */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.flow div{border:2px solid var(--ink);border-radius:14px;padding:14px;background:#fff;text-align:center}
+.flow i{font-style:normal;display:block;font-weight:800;font-size:13px;color:var(--g)}
+.flow b{display:block;margin:2px 0}
+.flow span{font-size:13px;color:var(--g)}
+
+/* 7. 상담 */
+#ask{background:var(--y);border-bottom:2px solid var(--ink)}
+#ask .step{margin-top:8px}
+.note{margin-top:10px;min-height:22px;font-weight:600;font-size:15px}
+footer{background:var(--ink);color:#ddd;padding:32px 0 60px;font-size:13px}
+footer b{color:#fff}
+
+@media(max-width:600px){
+ .qs,.kv{grid-template-columns:1fr}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cmp{font-size:14px}
+ .cmp td:first-child{white-space:normal}
+}
+
+/* 월간 소식 (카톡 채널 친구추가) */
+.news{border:3px solid var(--ink);border-radius:18px;padding:24px;background:#fff;display:grid;grid-template-columns:1fr auto;gap:18px 24px;align-items:center}
+.news .tagm{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;font-size:13px;font-weight:700;padding:1px 9px;margin-bottom:8px}
+.news h2{margin:0 0 6px}
+.news ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.news li{padding-left:28px;position:relative;font-weight:600}
+.news li::before{content:'';position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:5px;background:var(--y);border:2px solid var(--ink)}
+.news .kbtn{background:#fee500;color:#191919;border-color:#191919}
+.news .cover{width:150px;aspect-ratio:3/4;border:2px solid var(--ink);border-radius:10px;background:var(--y);padding:12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;line-height:1.2;transform:rotate(3deg);box-shadow:6px 6px 0 var(--ink)}
+.news .cover small{font-size:11px;font-weight:700}
+.news .cover span{font-size:22px}
+@media(max-width:600px){.news{grid-template-columns:1fr}.news .cover{display:none}}
+</style></head>
+<body>
+<nav><div class="w">
+ <a class="logo" href="index.html"><img src="logo.png" alt="">차밥토크</a>
+ <a class="btn s go" href="tel:010-7793-4806">📞 바로 상담</a>
+ <a class="btn k s" href="#diag">3분 진단</a>
+</div></nav>
+
+<!-- 1. 질문으로 시작 -->
+<header class="hero"><div class="w">
+ <div class="bubble">신용점수 낮은데…</div>
+ <p class="q">할부, 나올까요?</p>
+ <p>딜러한테 묻기 전에, <b>3분 진단</b>부터 해 보세요.<br>내 점수 구간 금리와 지금 준비할 것을 알려드려요.</p>
+ <a class="btn k" href="#diag">무료로 진단하기</a>
+</div></header>
+
+<!-- 2. 오해 깨기 -->
+<section><div class="w">
+ <h2>"안 나와요" 한마디에<br>포기하셨나요?</h2>
+ <p class="lead">매장에서 자주 듣는 말과, 실제로 확인할 수 있는 사실이에요.</p>
+ <div class="myth">
+  <div><i>1</i><s>"고객님은 할부 안 나오세요"</s><b>할부 승인은 딜러가 아니라 <span class="hl">금융사가 정해요.</span></b></div>
+  <div><i>2</i><s>"여기저기 조회하면 점수 떨어져요"</s><b>신용점수 조회만으로는 <span class="hl">점수가 깎이지 않아요.</span></b></div>
+  <div><i>3</i><s>"한 군데 안 되면 다 안 돼요"</s><b>금융사마다 심사 기준이 달라서 <span class="hl">다른 곳은 될 수 있어요.</span></b></div>
+ </div>
+</div></section>
+
+<!-- 3. 고객의 4가지 질문 -->
+<section><div class="w">
+ <h2>차 사기 전에 가장 많이 묻는 4가지</h2>
+ <p class="lead">누르면 답으로 바로 가요.</p>
+ <div class="qs">
+  <a href="#s-loan"><b>할부, 어떻게 하면 나와요?</b><span>점수가 낮을 때 준비할 것</span></a>
+  <a href="#s-rate"><b>이자, 어떻게 하면 싸져요?</b><span>같은 차, 다른 이자의 이유</span></a>
+  <a href="#s-lease"><b>리스 이자 싼 곳은요?</b><span>공시가 없어서 이렇게 비교해요</span></a>
+  <a href="#s-lease"><b>리스는 승인 나요?</b><span>할부와 무엇이 다른지</span></a>
+ </div>
+</div></section>
+
+<!-- 4. 3분 진단 -->
+<section id="diag"><div class="w">
+ <h2>3분 할부·리스 진단</h2>
+ <p class="lead">6개만 고르면 돼요. 이름·전화번호는 묻지 않아요. 입력한 내용은 이 화면에서만 쓰고 어디에도 저장하지 않아요.</p>
+ <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+ <form id="f">
+  <fieldset class="step"><legend><em>1</em>내 신용점수 (NICE 기준)</legend><div class="opts" data-q="score"></div>
+   <p class="small" style="margin:10px 0 0">모르시면 토스·카카오뱅크·NICE지키미에서 무료로 볼 수 있어요. 조회해도 점수는 안 깎여요.</p></fieldset>
+  <fieldset class="step"><legend><em>2</em>회생·파산 상태</legend><div class="opts" data-q="legal"></div></fieldset>
+  <fieldset class="step"><legend><em>3</em>소득은 어떻게 증명할 수 있나요?</legend><div class="opts" data-q="income"></div></fieldset>
+  <fieldset class="step"><legend><em>4</em>처음에 낼 수 있는 돈 (선수금)</legend><div class="opts" data-q="down"></div></fieldset>
+  <fieldset class="step"><legend><em>5</em>생각 중인 방식</legend><div class="opts" data-q="way"></div></fieldset>
+  <fieldset class="step"><legend><em>6</em>지금 어느 단계예요?</legend><div class="opts" data-q="stage"></div></fieldset>
+ </form>
+ <div id="result" aria-live="polite"></div>
+</div></section>
+
+<!-- 5-1. 할부 나오게 하는 법 -->
+<section id="s-loan"><div class="w">
+ <h2>할부, 어떻게 하면 나와요?</h2>
+ <p class="lead">승인은 금융사가 정해요. 우리가 할 수 있는 건 <b>심사에서 덜 깎이게 준비하는 것</b>이에요.</p>
+ <div class="sol">
+  <div><h3>연체부터 정리하기</h3><p>심사에서 가장 크게 보는 건 지금 연체가 있는지예요. 소액이라도 연체 중인 게 있으면 그것부터 갚는 게 먼저예요.</p></div>
+  <div><h3>비금융 정보로 점수 올리기</h3><p>건강보험료·국민연금·통신요금을 꼬박꼬박 낸 기록을 신용평가사에 내면 점수에 반영될 수 있어요. 토스·카카오뱅크 같은 앱이나 NICE지키미·올크레딧에서 제출할 수 있어요.</p></div>
+  <div><h3>소득 증빙 챙기기</h3><p>직장인은 원천징수영수증·건강보험 납부확인서, 사업자는 소득금액증명원이 기본이에요. 프리랜서·현금 소득이면 통장에 꾸준히 들어온 입금 내역이라도 모아 두세요.</p></div>
+  <div><h3>빌리는 돈 줄이기</h3><p>선수금을 넣거나 차값을 낮추면 빌리는 돈이 줄어요. 금융사 입장에서 위험이 줄어서 심사에 유리하고, 이자도 같이 줄어요.</p></div>
+  <div><h3>금융사에 직접 조회하기</h3><p>캐피탈사 앱·홈페이지에서 한도·금리를 직접 조회해 보세요. 두세 곳 결과를 들고 가면 매장에서 휘둘리지 않아요.</p></div>
+  <div><h3>회생·파산 중이라면</h3><p>금융사마다 받아 주는 기준이 크게 달라요. 회생 변제 중이면 새로 빚을 내는 것에 제한이 있을 수 있으니 담당 관리위원이나 대리인에게 먼저 확인하세요. 면책을 받은 뒤라면 기록 상태에 따라 조건이 달라져요.</p></div>
+ </div>
+</div></section>
+
+<!-- 5-2. 이자 싸게 -->
+<section id="s-rate"><div class="w">
+ <h2>이자, 어떻게 하면 싸져요?</h2>
+ <p class="lead">월 납입금이 아니라 <b>총 내는 이자</b>를 보세요. 같은 차도 조건에 따라 수백만 원이 달라져요.</p>
+ <div class="ex" id="exRate"></div>
+ <div class="sol">
+  <div><h3>내 점수 구간 금리와 비교하기</h3><p>여신금융협회가 중고차 할부 금리를 신용점수 구간별로 공시해요. 받은 금리가 내 구간보다 높으면 다른 곳을 알아볼 이유가 있어요.</p></div>
+  <div><h3>기간 줄이기</h3><p>기간이 길면 월 납입금은 줄지만 총이자는 늘어요. 아래 계산기에서 기간별 이자를 같이 보세요.</p></div>
+  <div><h3>견적은 꼭 두세 곳</h3><p>매장이 제휴한 금융사 한 곳 조건만 보지 말고, 직접 조회한 조건과 나란히 놓고 비교하세요.</p></div>
+  <div><h3>중도상환수수료 확인하기</h3><p>나중에 신용이 오르면 더 낮은 금리로 갈아탈 수 있어요. 그때 수수료가 얼마인지 계약 전에 물어보세요.</p></div>
+ </div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn k" href="계산기.html?mode=loan">할부 계산</a><a class="btn" href="계산기.html?mode=lease">리스 계산</a></div>
+</div></section>
+
+<!-- 5-3. 리스 -->
+<section id="s-lease"><div class="w">
+ <h2>리스 이자 싼 곳, 승인 나는 곳은요?</h2>
+ <p class="lead">중고차 리스는 금리 공시가 없어요. 그래서 <b>"어디가 제일 싸다"고 단정할 수 없고, 견적을 받아 비교</b>하는 게 유일한 방법이에요.</p>
+ <div class="sol">
+  <div><h3>월 리스료 말고 "연 몇 %"를 물어보기</h3><p>리스 견적은 월 리스료만 알려 주는 경우가 많아요. 연 금리, 보증금, 선납금, 잔존가치(만기 인수 금액)를 꼭 같이 받아서 비교하세요.</p></div>
+  <div><h3>리스도 심사가 있어요</h3><p>리스사도 신용과 소득을 봐요. 기준은 리스사마다 달라서, 할부가 어려운 경우에 리스가 될 수도 있고 반대일 수도 있어요. 보증금을 높이면 조건이 나아지기도 해요.</p></div>
+  <div><h3>끝날 때 총 얼마인지 계산하기</h3><p>리스는 만기에 반납하거나 잔존가치를 내고 인수해요. 인수까지 생각하면 총 내는 돈이 할부보다 많아질 수 있어요. <a href="계산기.html?mode=lease"><b>리스 계산</b></a>에서 비교해 보세요.</p></div>
+ </div>
+ <table class="cmp">
+  <tr><th></th><th>할부</th><th>리스</th></tr>
+  <tr><td>차 명의</td><td>내 이름</td><td>리스사 (운용리스 기준)</td></tr>
+  <tr><td>처음 내는 돈</td><td>선수금 (없을 수도 있음)</td><td>보증금·선납금</td></tr>
+  <tr><td>금리 공시</td><td>있음 (점수 구간별)</td><td>중고차는 없음 → 견적 비교</td></tr>
+  <tr><td>끝나면</td><td>내 차</td><td>반납하거나 잔존가치 내고 인수</td></tr>
+ </table>
+ <p class="small">리스 종류·세부 조건은 리스사와 상품마다 달라요. 계약 전에 계약서로 확인하세요.</p>
+</div></section>
+
+<!-- 6. 차밥토크가 돕는 방법 -->
+<section><div class="w">
+ <h2>차 사기 전에, 같이 따져 드려요</h2>
+ <p class="lead">대출 승인은 금융사가 직접 심사해요. 차밥토크는 그 전에 조건을 같이 보고, 믿을 수 있는 차를 연결해요.</p>
+ <div class="flow">
+  <div><i>1</i><b>3분 진단</b><span>내 구간 금리 확인</span></div>
+  <div><i>2</i><b>전화 상담</b><span>진단 결과·견적 말하기</span></div>
+  <div><i>3</i><b>조건 점검</b><span>금리·총액·서류 확인</span></div>
+  <div><i>4</i><b>차 연결</b><span>엄선 기준 통과한 차</span></div>
+ </div>
+</div></section>
+
+<!-- 7. 상담 -->
+<section id="news"><div class="w">
+<div class="news">
+ <div>
+  <span class="tagm">매달 1번 · 무료</span>
+  <h2>차밥토크 월간 소식</h2>
+  <p class="lead" style="margin:0">카톡 채널을 추가하면 한 달에 한 번 보내 드려요. 언제든 차단하면 그만 받아요.</p>
+  <ul>
+   <li>이달의 할부 금리: 점수 구간별 공시 금리 변화</li>
+   <li>중고차 특가: 엄선 기준을 통과한 차만</li>
+   <li>이달의 "왜?": 매장에서 생긴 질문과 답</li>
+  </ul>
+  <p style="margin:18px 0 0"><a class="btn kbtn" href="http://pf.kakao.com/_KDqeX/friend" target="_blank" rel="noopener">카톡 채널 추가하고 소식 받기</a></p>
+  <p class="small" style="margin:10px 0 0;font-size:14px">버튼이 안 되면 카카오톡 검색창에 <b style="color:var(--ink)">차밥토크</b>를 검색하고 <b style="color:var(--ink)">채널 추가</b>를 누르세요.</p>
+ </div>
+ <div class="cover" aria-hidden="true"><small>차밥토크 · 월간 소식</small><span>이달의<br>할부 금리<br>&amp; 특가</span><small>2026. 12</small></div>
+</div>
+</div></section>
+<section id="ask"><div class="w">
+ <h2>진단 결과 들고, 전화로 물어보세요</h2>
+ <p>진단 결과와 받은 견적(금리·월 납입·기간)을 옆에 두고 전화 주시면 바로 같이 봐 드려요.</p>
+ <div class="step">
+  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+   <a class="btn k" href="tel:010-7793-4806">📞 전화로 바로 상담</a>
+   <a class="btn" href="index.html#why">자주 묻는 "왜?" 더 보기</a>
+  </div>
+   </div>
+</div></section>
+
+<footer><div class="w">
+ <p><b>차밥토크</b> · 중고차 구매 전 상담</p>
+ <p>이 페이지의 금리는 여신금융협회 중고차 할부 공시(2026년 11월, 신용점수 구간별) 기준 참고용이에요. 실제 승인 여부와 금리는 금융사·리스사 심사로 정해지며, 진단 결과는 승인을 약속하지 않아요. 차밥토크는 대출·리스 상품을 판매하지 않아요.</p>
+ <p id="biz"></p>
+</div></footer>
+
+<script>
+{
+// 나중에 채울 값 (index.html과 같게)
+const BIZ_INFO = '';
+
+// 여신금융협회 중고차 할부 공시 2026.11 (계산기.html과 같은 값)
+const BANDS = {
+ s1:{k:'900점 초과',lo:7.3,hi:8.5}, s2:{k:'801~900점',lo:9.2,hi:12.1}, s3:{k:'701~800점',lo:12.2,hi:14.2},
+ s4:{k:'601~700점',lo:13.7,hi:17.5}, s5:{k:'501~600점',lo:14.7,hi:17.9}, s6:{k:'500점 이하',lo:13.1,hi:19.9}
+};
+const Q = {
+ score:[['s1','900점 초과'],['s2','801~900'],['s3','701~800'],['s4','601~700'],['s5','501~600'],['s6','500 이하'],['s0','모름']],
+ legal:[['none','해당 없음'],['rehab','회생 변제 중'],['rehabDone','회생 끝남(면책)'],['bank','파산 진행 중'],['bankDone','파산 면책 받음']],
+ income:[['job','직장(4대보험)'],['biz','사업자'],['free','프리랜서·현금'],['no','증빙 어려움']],
+ down:[['d0','없음'],['d10','차값의 10% 정도'],['d20','20% 이상']],
+ way:[['loan','할부'],['lease','리스'],['both','아직 모름']],
+ stage:[['look','알아보는 중'],['quote','견적 받음'],['sign','계약 직전'],['done','이미 계약함']]
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const label = (q,v) => (Q[q].find(o=>o[0]===v)||['',''])[1];
+document.querySelectorAll('.opts').forEach(box => {
+ const q = box.dataset.q;
+ box.innerHTML = Q[q].map(([v,t]) => `<label class="opt"><input type="radio" name="${q}" value="${v}"><span>${esc(t)}</span></label>`).join('');
+});
+
+const pmt = (P,ar,n) => { const r=ar/1200; return r===0?P/n:P*r/(1-(1+r)**-n); };
+const man = v => (Math.round(v/1e4)).toLocaleString('ko-KR')+'만 원';
+const interest = (P,ar,n) => pmt(P,ar,n)*n-P;
+
+// 이자 예시 (1,600만 원, 500점대 상단 금리)
+{
+ const P=16e6, b=BANDS.s5;
+ const i60=interest(P,b.hi,60), i36=interest(P,b.hi,36), iLo=interest(P,b.lo,60), iDown=interest(P*0.8,b.lo,36);
+ $('exRate').innerHTML = `예시: 1,600만 원 · 신용 501~600점 구간<br>
+ 연 ${b.hi}% · 60개월 → 총이자 <b>${man(i60)}</b><br>
+ 같은 금리 · 36개월 → <b>${man(i36)}</b> (기간만 줄여도 ${man(i60-i36)} 적게)<br>
+ 연 ${b.lo}% · 36개월 · 선수금 20% → <b>${man(iDown)}</b>`;
+}
+
+let state = {};
+const ORDER = ['score','legal','income','down','way','stage'];
+$('f').addEventListener('change', e => {
+ state[e.target.name] = e.target.value;
+ const n = ORDER.filter(k => state[k]).length;
+ $('bar').style.width = (n/ORDER.length*100)+'%';
+ if (n === ORDER.length) render();
+ else {
+  const next = ORDER.find(k => !state[k]);
+  const el = document.querySelector(`[data-q="${next}"]`).closest('.step');
+  if (e.target.name !== next && el.getBoundingClientRect().top > innerHeight*0.7) el.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+});
+
+function render(){
+ const s = state, band = BANDS[s.score];
+ const todo = [];
+ const add = (b,t) => todo.push([b,t]);
+ let level, warn = '';
+
+ // 준비 단계(승인 예측이 아님): 연체·법적 상태·소득·선수금으로 나눔
+ if (s.legal==='bank') { level='먼저 확인이 필요해요'; warn='파산 절차 중에는 새로 빚을 내기가 매우 어려워요. 면책 결정 뒤에 다시 진단해 보세요.'; }
+ else if (s.legal==='rehab') { level='조건을 꼼꼼히 봐야 해요'; warn='회생 변제 중에는 새 대출에 제한이 있을 수 있어요. 관리위원이나 대리인에게 먼저 확인하세요.'; }
+ else if (s.income==='no' || s.score==='s6') level='준비하고 가면 달라져요';
+ else if (['s1','s2','s3'].includes(s.score) && s.income!=='free') level='비교만 잘하면 돼요';
+ else level='준비하고 가면 달라져요';
+
+ if (s.score==='s0') add('신용점수부터 확인하기','토스·카카오뱅크·NICE지키미에서 무료로 볼 수 있어요. 조회해도 점수는 안 깎여요.');
+ if (['s4','s5','s6','s0'].includes(s.score)) add('비금융 정보 제출하기','건강보험·국민연금·통신요금 납부 내역을 제출하면 점수에 반영될 수 있어요.');
+ if (['s5','s6'].includes(s.score)) add('연체 먼저 정리하기','소액이라도 연체 중인 게 있으면 그것부터 갚는 게 가장 빨라요.');
+ if (s.income==='free') add('입금 내역 모아 두기','최근 6개월~1년 통장 입금 내역을 준비하면 설명이 쉬워요.');
+ if (s.income==='no') add('소득 증빙 방법 찾기','건강보험 납부확인서처럼 소득을 보여 줄 서류가 있는지 먼저 확인해요.');
+ if (s.down==='d0') add('선수금 조금이라도 넣기','빌리는 돈이 줄면 심사에 유리하고 이자도 줄어요.');
+ if (s.way!=='lease') add('캐피탈사 2~3곳 직접 조회하기','매장 조건과 나란히 놓고 비교하세요.');
+ if (s.way!=='loan') add('리스 견적은 "연 몇 %"로 받기','월 리스료만 받지 말고 금리·보증금·잔존가치를 같이 받아요.');
+ if (s.stage==='quote' || s.stage==='sign') add('받은 견적 점검받기','금리가 내 점수 구간보다 높지 않은지, 따로 쓰는 서류는 없는지 확인해요.');
+ if (s.stage==='done') add('14일 안이면 철회 확인하기','할부(대출) 계약은 계약 후 14일 안에 철회할 수 있어요. 차 매매 계약은 따로 확인해야 해요.');
+
+ const P = 16e6;
+ const rateBox = band
+  ? `<div class="kv"><div><small>내 구간 공시 금리 (할부)</small><b>연 ${band.lo}~${band.hi}%</b></div>
+     <div><small>1,600만 원 · 60개월 총이자</small><b>${man(interest(P,band.lo,60))} ~ ${man(interest(P,band.hi,60))}</b></div></div>`
+  : `<div class="kv"><div><small>내 구간 공시 금리</small><b>점수 확인 후 나와요</b></div><div><small>참고: 501~600점 구간</small><b>연 14.7~17.9%</b></div></div>`;
+
+ $('result').innerHTML = `
+  <p class="small" style="margin:0">진단 결과 · ${esc(band?band.k:'점수 모름')} · ${esc(label('legal',s.legal))} · ${esc(label('income',s.income))}</p>
+  <p class="big">${esc(level)}</p>
+  ${warn?`<div class="warn">${esc(warn)}</div>`:''}
+  ${rateBox}
+  <h3>지금 할 일 ${todo.length}가지</h3>
+  <ul class="todo">${todo.map(([b,t])=>`<li><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join('')}</ul>
+  <p class="small">승인 여부를 예측하는 결과가 아니에요. 금리는 공시 기준 참고값이고, 실제 조건은 금융사 심사로 정해져요.</p>
+  <a class="btn k" href="tel:010-7793-4806">📞 전화로 바로 상담</a>`;
+ $('result').classList.add('on');
+ $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+
+if (BIZ_INFO) $('biz').textContent = BIZ_INFO;
+}
+</script>
+</body></html>

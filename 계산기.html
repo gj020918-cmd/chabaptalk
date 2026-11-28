@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중고차 할부·리스 계산기</title>
+<meta name="theme-color" content="#1a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="할부계산기">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231a0f1f'/%3E%3Crect x='30' y='104' width='120' height='34' rx='8' fill='%238f7aa8'/%3E%3Crect x='104' y='104' width='46' height='34' rx='8' fill='%23ff8fa3'/%3E%3Ctext x='90' y='84' font-size='54' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231a0f1f'/%3E%3Crect x='30' y='104' width='120' height='34' rx='8' fill='%238f7aa8'/%3E%3Crect x='104' y='104' width='46' height='34' rx='8' fill='%23ff8fa3'/%3E%3Ctext x='90' y='84' font-size='54' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool that tells the truth, calm and exact
+   IDEA an honest quote sheet: the number the dealer hides (total cost) printed largest
+   PICTURE one wide stacked bar of everything you pay: down payment, principal, interest range
+   COLOUR plum-black ground, white ink, rose for interest, dusk for principal
+   TYPE Inter Tight light for big figures + Noto Sans KR / Inter for text
+   LAYOUT laptop: inputs left, live result right; phone: title, result, inputs, sticky monthly bar */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162a;--panel2:#2e1d35;--ink:#ffffff;--mute:#cbbfd1;--line:rgba(255,255,255,.14);--rose:#ff8fa3;--dusk:#8f7aa8;--down:#5b4a63;--warn:#ffd27a;--buy:#d9cde0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.2vw,48px)/1.08 "Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:62ch}
+h2{font-size:20px;line-height:1.3;margin:0 0 14px;letter-spacing:-.01em}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:18px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.f{margin-bottom:16px}
+.f label,.lab{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.inp{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.inp:focus-within{border-color:var(--rose);box-shadow:0 0 0 3px rgba(255,143,163,.25)}
+.inp input{flex:1;width:100%;min-height:46px;background:none;border:0;color:var(--ink);font:500 17px "Inter",sans-serif;outline:none;text-align:right;font-variant-numeric:tabular-nums}
+.inp span{color:var(--mute);font-size:14px;margin-left:6px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--rose) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:-9px;border:3px solid var(--rose)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--rose)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--rose)}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:6px}
+.termhead{display:flex;justify-content:space-between;align-items:baseline}
+.termhead b{font:600 20px "Inter",sans-serif;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:500 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--panel2);border-color:var(--rose)}
+.chip:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{font-size:14px;color:var(--warn);margin:8px 0 0}
+.warn:empty{display:none}
+.res{position:sticky;top:16px}
+.big{font:300 clamp(34px,5.4vw,64px)/1.02 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.big small{font-size:.42em;color:var(--mute);letter-spacing:0;font-weight:400}
+.sub{color:var(--mute);margin:0 0 20px}
+.stack{display:flex;height:64px;border-radius:10px;overflow:hidden;background:var(--bg)}
+.stack div{height:100%;transition:width .35s ease}
+.s-down{background:var(--down)}.s-loan{background:var(--dusk)}.s-int{background:var(--rose)}
+.s-range{background:repeating-linear-gradient(135deg,var(--rose) 0 6px,rgba(255,143,163,.35) 6px 12px)}
+.s-fee{background:var(--warn)}
+.s-dep{background:repeating-linear-gradient(135deg,var(--dusk) 0 6px,rgba(143,122,168,.35) 6px 12px)}.s-buy{background:var(--buy)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 18px;margin:16px 0 22px}
+.legend div{border-top:1px solid var(--line);padding-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.legend span{font-size:14px;color:var(--mute)}
+.legend b{display:block;font:600 18px "Inter",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-top:2px solid var(--ink);padding-top:12px}
+.total b{font:600 clamp(22px,3vw,30px) "Inter Tight",sans-serif;white-space:nowrap}
+.truth{margin-top:20px;background:var(--panel2);border-radius:12px;padding:16px 18px}
+.truth p{margin:0}
+.truth strong{color:var(--rose);white-space:nowrap}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.ok{font-size:14px;color:var(--mute)}
+textarea{width:100%;min-height:140px;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 "Noto Sans KR",sans-serif}
+.lower{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px}
+.terms{width:100%;border-collapse:collapse}
+.terms th{font-size:13px;color:var(--mute);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.terms th:first-child,.terms td:first-child{text-align:left}
+.terms td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.terms tr.on td{background:var(--panel2)}
+.terms tbody tr{cursor:pointer}
+.terms tbody tr:hover td{background:rgba(255,255,255,.04)}
+.terms td.barc{width:38%;padding-right:4px}
+.mini{height:12px;border-radius:3px;background:var(--rose)}
+.note{font-size:14px;color:var(--mute)}
+.note li{margin-bottom:6px}
+.note a{color:var(--ink)}
+details{margin-top:18px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.scroll{overflow-x:auto}
+.mob{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px){.first,.lower{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.mob{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:8px;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel2);border-top:1px solid var(--line)}.mob b{font:600 18px "Inter",sans-serif;white-space:nowrap}body{padding-bottom:70px}}
+@media(max-width:600px){.panel{padding:16px}.terms{font-size:13px}.terms th,.terms td{padding:8px 4px}.legend{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.stack div{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <p style="display:inline-block;margin:0 0 10px;padding:2px 10px;border:2px solid currentColor;border-radius:8px;font-weight:800;font-size:15px">중고차 할부·리스 계산기</p>
+  <h1>월 납입액 말고,<br>총 얼마 내는지 보세요</h1>
+  <p class="lede">이자까지 넣어서 계산해요. 원금을 개월 수로 나누는 "이자 미포함" 계산과 실제로 얼마나 다른지도 함께 보여 드려요.</p>
+
+  <div class="first">
+    <section class="panel" aria-label="입력">
+      <div class="seg" role="group" aria-label="상품 선택">
+        <button id="m-loan" type="button" aria-pressed="true">할부</button>
+        <button id="m-lease" type="button" aria-pressed="false">리스</button>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="price">차량 가격</label><div class="inp"><input id="price" inputmode="numeric" type="number" min="0" step="10" value="1800"><span>만 원</span></div></div>
+        <div class="f" id="downbox"><label for="down">선수금</label><div class="inp"><input id="down" inputmode="numeric" type="number" min="0" step="10" value="200"><span>만 원</span></div></div>
+        <div class="f" id="depbox" hidden><label for="dep">보증금 (만기에 돌려받음)</label><div class="inp"><input id="dep" inputmode="decimal" type="number" min="0" max="80" step="1" value="20"><span>% 차량가</span></div></div>
+      </div>
+      <div class="row2" id="leasebox" hidden>
+        <div class="f"><label for="pre">선납금 (돌려받지 못함)</label><div class="inp"><input id="pre" inputmode="decimal" type="number" min="0" max="80" step="1" value="0"><span>% 차량가</span></div></div>
+        <div class="f"><label for="rv">잔존가치 (만기 인수가)</label><div class="inp"><input id="rv" inputmode="decimal" type="number" min="0" max="80" step="1" value="30"><span>% 차량가</span></div></div>
+      </div>
+      <p class="hint" id="deptxt" hidden></p>
+      <div class="f">
+        <div class="termhead"><label for="term" class="lab">기간</label><b id="termv">60개월</b></div>
+        <input id="term" type="range" min="12" max="120" step="6" value="60">
+        <div class="chips" id="termchips"></div>
+      </div>
+      <div class="f">
+        <span class="lab">NICE 신용점수별 실제 적용 금리</span>
+        <div class="chips" id="presets"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="rmin">최저 금리</label><div class="inp"><input id="rmin" inputmode="decimal" type="number" min="0" max="30" step="0.1" value="14.7"><span>% 연</span></div></div>
+        <div class="f"><label for="rmax">최고 금리</label><div class="inp"><input id="rmax" inputmode="decimal" type="number" min="0" max="30" step="0.1" value="17.9"><span>% 연</span></div></div>
+      </div>
+      <p class="warn" id="rwarn"></p>
+      <p class="hint" id="leaserate" hidden>중고차 리스는 금리 공시가 없어서 같은 신용점수의 할부 공시 금리로 계산해요. 리스사에서 받은 견적 금리가 있으면 그 값을 넣으세요.</p>
+      <div class="row2">
+        <div class="f"><label for="fee">딜러가 말한 기타 비용</label><div class="inp"><input id="fee" inputmode="numeric" type="number" min="0" step="1" value="0"><span>만 원</span></div></div>
+      </div>
+      <p class="hint">여신금융협회 중고차 할부 공시(60개월, 2026년 11월 조회)에서 캐피탈·카드사들이 지난 분기 실제로 적용한 평균 금리의 가운데 구간이에요. 상담받은 금리가 있으면 직접 넣으세요.</p>
+    </section>
+
+    <section class="panel res" aria-live="polite" aria-label="결과">
+      <span class="lab" id="biglab">월 납입액</span>
+      <p class="big" id="big">-</p>
+      <p class="sub" id="bigsub">-</p>
+      <div class="stack" id="stack" role="img" aria-label="총납입액 구성"></div>
+      <div class="legend" id="legend"></div>
+      <div class="total"><span>총 내는 돈</span><b id="total">-</b></div>
+      <div class="truth"><p id="truth">-</p></div>
+      <div class="acts">
+        <button class="btn" id="copy" type="button">결과 복사</button>
+        <button class="btn ghost" id="reset" type="button">처음 값으로</button>
+        <span class="ok" id="ok"></span>
+      </div>
+      <textarea id="copybox" hidden readonly aria-label="복사할 결과"></textarea>
+    </section>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lower">
+  <section class="panel">
+    <h2 id="termtitle">기간을 늘리면 월 납입은 줄지만 이자는 크게 늘어요</h2>
+    <div class="scroll">
+      <table class="terms">
+        <thead><tr><th>기간</th><th>월 납입</th><th>총이자</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="termnote">최고 금리 기준이에요. 행을 누르면 그 기간으로 바뀌어요.</p>
+    <details id="schedwrap">
+      <summary>해마다 갚는 원금과 이자 보기</summary>
+      <div class="scroll"><table class="terms"><thead><tr><th>연차</th><th>낸 원금</th><th>낸 이자</th><th>남은 원금</th></tr></thead><tbody id="sched"></tbody></table></div>
+    </details>
+  </section>
+  <section class="panel">
+    <h2>이 계산기를 보는 법</h2>
+    <ul class="note">
+      <li>할부는 원리금균등상환(매달 같은 금액) 기준이에요.</li>
+      <li>리스 금리는 공시가 없어요. 여신금융협회 자동차리스 공시는 신차 모델별 월 리스료만 보여주고, 중고차 리스는 공시하지 않아요. 그래서 할부 공시 금리를 기준으로 계산해요.</li><li>리스는 보증금·선납금·잔존가치를 차량 가격의 %로 넣어요. 보증금은 반납하면 돌려받고, 인수하면 인수가에서 빠져요. 선납금은 돌려받지 못해요. 보험료·자동차세 포함 여부는 상품마다 달라요.</li>
+      <li>신용점수별 금리는 <a href="https://gongsi.crefia.or.kr/portal/quota/quotaFinancingDisclosureDetail1?ifgcMode=1" rel="noopener">여신금융협회 자동차할부 공시</a>의 "자동차 중고 금융상품"(NICE, 60개월, 2026년 11월 조회)에서 가져왔어요. 회사별 "전분기 평균 실제금리"를 줄 세워 가운데 절반 구간을 보여줘요. 500점 이하는 공시한 회사가 6곳뿐이라 최저~최고로 넣었어요.</li><li>회생·파산 이력은 공시에 따로 구분되지 않아요. 보통 신용점수가 낮게 나오니 해당 점수 구간을 고르세요. 최종 금리는 금융사 심사로 정해져요.</li>
+      <li>법정 최고금리는 연 20%예요. 이보다 높은 금리를 제시받으면 계약하지 마세요.</li>
+      <li>"무이자"라고 했는데 계약서에 금리가 적혀 있으면 계약서가 기준이에요. 서명 전에 계약서의 금리와 총납입액을 꼭 확인하세요.</li>
+      <li>이 계산은 참고용이에요. 승인 여부와 최종 조건은 금융사가 정해요.</li>
+    </ul>
+  </section>
+</div></div>
+
+<div class="mob" aria-hidden="true"><span id="moblab">월 납입</span><b id="mobv">-</b></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={mode:'loan',price:1800,down:200,term:60,rmin:14.7,rmax:17.9,rv:30,fee:0,dep:20,pre:0};
+const PRESETS=[{k:'900점 초과',lo:7.3,hi:8.5},{k:'801~900점',lo:9.2,hi:12.1},{k:'701~800점',lo:12.2,hi:14.2},{k:'601~700점',lo:13.7,hi:17.5},{k:'501~600점',lo:14.7,hi:17.9},{k:'500점 이하',lo:13.1,hi:19.9}];
+const TERMS=[24,36,48,60,72,84,96,120];
+let mode='loan';
+const fw=v=>Math.round(v/100)*100;
+const fmtW=v=>fw(v).toLocaleString('ko-KR')+'원';
+const fmtM=v=>{const m=v/1e4;const t=Math.abs(m)>=100?Math.round(m):Math.round(m*10)/10;return t.toLocaleString('ko-KR')+'만 원'};
+const rng=(a,b,f)=>Math.abs(a-b)<1?f(a):f(a)+' ~ '+f(b);
+function pmt(P,ar,n){if(P<=0)return 0;const r=ar/1200;if(r===0)return P/n;return P*r/(1-(1+r)**-n)}
+
+$('termchips').innerHTML=[36,48,60,84,120].map(t=>`<button class="chip" type="button" data-t="${t}">${t}개월</button>`).join('');
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" type="button" data-p="${i}">${p.k} ${p.lo}~${p.hi}%</button>`).join('');
+
+function load(){try{const s=JSON.parse(localStorage.getItem('ucar-calc2')||'null');if(s)return Object.assign({},DEF,s)}catch(e){}return Object.assign({},DEF)}
+function save(s){try{localStorage.setItem('ucar-calc2',JSON.stringify(s))}catch(e){}}
+function apply(s){mode=s.mode;for(const k of ['price','down','term','rmin','rmax','rv','fee','dep','pre'])$(k).value=s[k]}
+
+function read(){
+  const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:0};
+  const price=num('price')*1e4;let down=Math.min(num('down')*1e4,price);
+  let lo=num('rmin'),hi=num('rmax');if(lo>hi)[lo,hi]=[hi,lo];
+  return {price,down,n:+$('term').value,lo,hi,rv:Math.min(num('rv'),95),fee:num('fee')*1e4,dep:Math.min(num('dep'),95),pre:Math.min(num('pre'),95)};
+}
+
+function render(){
+  const s=read();
+  const st={mode,price:s.price/1e4,down:s.down/1e4,term:s.n,rmin:+$('rmin').value,rmax:+$('rmax').value,rv:+$('rv').value,fee:+$('fee').value,dep:+$('dep').value,pre:+$('pre').value};
+  save(st);
+  $('m-loan').setAttribute('aria-pressed',mode==='loan');$('m-lease').setAttribute('aria-pressed',mode==='lease');
+  const L=mode==='lease';$('downbox').hidden=L;$('depbox').hidden=!L;$('leasebox').hidden=!L;$('deptxt').hidden=true;$('leaserate').hidden=!L;
+  $('termv').textContent=s.n+'개월';
+  const t=$('term');t.style.setProperty('--p',((s.n-12)/108*100)+'%');
+  for(const c of document.querySelectorAll('[data-t]'))c.setAttribute('aria-pressed',+c.dataset.t===s.n);
+  for(const c of document.querySelectorAll('[data-p]')){const p=PRESETS[+c.dataset.p];c.setAttribute('aria-pressed',p.lo===s.lo&&p.hi===s.hi)}
+  $('rwarn').textContent=s.hi>20?'법정 최고금리는 연 20%예요. 이보다 높은 금리는 불법이니 계약하지 마세요.':'';
+
+  const P=s.price-s.down;
+  let segs,legend,total,mlo,mhi,truth,copyLines;
+  if(mode==='loan'){
+    mlo=pmt(P,s.lo,s.n);mhi=pmt(P,s.hi,s.n);
+    const ilo=Math.max(mlo*s.n-P,0),ihi=Math.max(mhi*s.n-P,0);
+    const tlo=s.down+P+ilo+s.fee,thi=s.down+P+ihi+s.fee;
+    $('biglab').textContent='월 납입액';
+    $('big').innerHTML=rng(mlo,mhi,v=>fw(v).toLocaleString('ko-KR'))+'<small> 원</small>';
+    $('bigsub').textContent=`대출 원금 ${fmtM(P)} · ${s.n}개월 · 연 ${s.lo===s.hi?s.lo:s.lo+'~'+s.hi}%`;
+    segs=[['s-down',s.down],['s-loan',P],['s-int',ilo],['s-range',ihi-ilo],['s-fee',s.fee]];
+    legend=[['var(--down)','선수금',fmtM(s.down)],['var(--dusk)','대출 원금',fmtM(P)],['var(--rose)','총이자',rng(ilo,ihi,fmtM)]];
+    if(s.fee>0)legend.push(['var(--warn)','기타 비용',fmtM(s.fee)]);
+    total=thi;$('total').textContent=rng(tlo,thi,fmtM);
+    const flat=P/s.n;
+    truth=P<=0?'대출받을 금액이 없어요. 선수금이 차량 가격과 같거나 커요.':`원금만 ${s.n}개월로 나누면 월 <strong>${fmtW(flat)}</strong>이에요. 실제로는 매달 <strong>${rng(mlo-flat,mhi-flat,fmtW)}</strong>씩 더 내고, 다 갚으면 이자만 <strong>${rng(ilo,ihi,fmtM)}</strong>이에요.`;
+    copyLines=[`[할부 계산 결과]`,`차량 ${fmtM(s.price)} / 선수금 ${fmtM(s.down)} / ${s.n}개월 / 연 ${s.lo}~${s.hi}%`,`월 납입 ${rng(mlo,mhi,fmtW)}`,`총이자 ${rng(ilo,ihi,fmtM)}`,`총 내는 돈 ${rng(tlo,thi,fmtM)}`];
+  }else{
+    const D=s.price*s.dep/100,Pre=s.price*s.pre/100,RV=s.price*s.rv/100;
+    const net=s.price-D-Pre,endv=RV-D;
+    const lp=ar=>{const r=ar/1200;if(r===0)return (net-endv)/s.n;return (net-endv/(1+r)**s.n)*r/(1-(1+r)**-s.n)};
+    mlo=lp(s.lo);mhi=lp(s.hi);
+    $('biglab').textContent='월 리스료';
+    $('deptxt').hidden=false;$('deptxt').textContent=`보증금 ${fmtM(D)} · 선납금 ${fmtM(Pre)} · 인수가 ${fmtM(RV)}`;
+    const bad=D>RV?'보증금이 잔존가치보다 커요. 보증금을 잔존가치 이하로 넣어 주세요.':(Pre+RV>=s.price||mlo<=0)?'선납금과 잔존가치를 합친 금액이 차량 가격보다 커요. 둘 중 하나를 줄여 보세요.':'';
+    if(bad){$('big').textContent='-';$('bigsub').textContent=bad;$('stack').innerHTML='';$('legend').innerHTML='';$('total').textContent='-';$('truth').textContent='';$('mobv').textContent='-';drawTerms(s,P);return}
+    const ret=m=>Pre+m*s.n+s.fee,buy=m=>ret(m)+RV;
+    $('big').innerHTML=rng(mlo,mhi,v=>fw(v).toLocaleString('ko-KR'))+'<small> 원</small>';
+    $('bigsub').textContent=`처음 내는 돈 ${fmtM(D+Pre)} · ${s.n}개월 · 연 ${s.lo===s.hi?s.lo:s.lo+'~'+s.hi}%`;
+    const ilo=Math.max(buy(mlo)-s.price-s.fee,0),ihi=Math.max(buy(mhi)-s.price-s.fee,0);
+    segs=[['s-down',Pre],['s-dep',D],['s-loan',s.price-Pre-RV],['s-int',ilo],['s-range',ihi-ilo],['s-buy',RV-D],['s-fee',s.fee]];
+    legend=[['var(--dusk)','월 리스료 중 차값',fmtM(s.price-Pre-RV)],['var(--rose)','리스 이자',rng(ilo,ihi,fmtM)],['repeating-linear-gradient(135deg,var(--dusk) 0 3px,transparent 3px 6px)','보증금 (돌려받음)',fmtM(D)],['var(--buy)','인수 시 추가',fmtM(RV-D)]];
+    if(Pre>0)legend.unshift(['var(--down)','선납금',fmtM(Pre)]);
+    if(s.fee>0)legend.push(['var(--warn)','기타 비용',fmtM(s.fee)]);
+    $('total').textContent=`반납 ${rng(ret(mlo),ret(mhi),fmtM)} · 인수 ${rng(buy(mlo),buy(mhi),fmtM)}`;
+    const LP=s.price-D-Pre,lm=pmt(LP,s.hi,s.n),ltot=D+Pre+lm*s.n+s.fee;
+    truth=`보증금 <strong>${fmtM(D)}</strong>은 반납하면 돌려받고, 인수하면 인수가에서 빠져서 <strong>${fmtM(RV-D)}</strong>만 더 내요. 같은 돈 ${fmtM(D+Pre)}을 선수금으로 내고 할부하면 월 <strong>${fmtW(lm)}</strong>, 총 <strong>${fmtM(ltot)}</strong>이에요(최고 금리 기준). 리스로 인수하면 총 <strong>${fmtM(buy(mhi))}</strong>이에요.`;
+    copyLines=[`[리스 계산 결과]`,`차량 ${fmtM(s.price)} / 보증금 ${s.dep}% / 선납금 ${s.pre}% / 잔존가치 ${s.rv}% / ${s.n}개월 / 연 ${s.lo}~${s.hi}%`,`월 리스료 ${rng(mlo,mhi,fmtW)}`,`처음 내는 돈 ${fmtM(D+Pre)} (보증금은 만기에 돌려받음)`,`반납 시 총 ${rng(ret(mlo),ret(mhi),fmtM)}`,`인수 시 총 ${rng(buy(mlo),buy(mhi),fmtM)}`];
+  }
+  const sum=segs.reduce((a,x)=>a+Math.max(x[1],0),0)||1;
+  $('stack').innerHTML=segs.filter(x=>x[1]>0).map(x=>`<div class="${x[0]}" style="width:${x[1]/sum*100}%"></div>`).join('');
+  $('legend').innerHTML=legend.map(l=>`<div><span><i style="background:${l[0]};${l[0]==='transparent'?'border:1px dashed var(--mute)':''}"></i>${l[1]}</span><b>${l[2]}</b></div>`).join('');
+  $('truth').innerHTML=truth;
+  $('moblab').textContent=mode==='loan'?'월 납입':'월 리스료';
+  $('mobv').textContent=rng(mlo,mhi,fmtW);
+  $('copybox').value=copyLines.concat(['※ 여신금융협회 공시(2026년 11월) 기준 참고용 계산이에요. 실제 금리는 금융사 심사로 정해져요.']).join('\n');
+  drawTerms(s,P);
+}
+
+function drawTerms(s,P){
+  const rows=TERMS.map(n=>{const m=pmt(P,s.hi,n);return {n,m,i:Math.max(m*n-P,0)}});
+  const mx=Math.max(...rows.map(r=>r.i),1);
+  $('tbody').innerHTML=rows.map(r=>`<tr data-n="${r.n}" class="${r.n===s.n?'on':''}"><td>${r.n}개월</td><td>${fmtW(r.m)}</td><td>${fmtM(r.i)}</td><td class="barc"><div class="mini" style="width:${r.i/mx*100}%"></div></td></tr>`).join('');
+  const a=rows[1],b=rows[rows.length-1];
+  $('termtitle').textContent=P>0&&a.i>0?`120개월은 36개월보다 월 ${fmtM(a.m-b.m)} 적게 내지만, 이자는 ${(b.i/a.i).toFixed(1)}배예요`:'기간을 늘리면 월 납입은 줄지만 이자는 크게 늘어요';
+  $('termnote').textContent=`할부, 최고 금리 연 ${s.hi}% 기준이에요. 행을 누르면 그 기간으로 바뀌어요.`;
+  const r=s.hi/1200,m=pmt(P,s.hi,s.n);let bal=P,out=[];
+  for(let y=1;y*12<=s.n+11&&bal>0.5;y++){let pp=0,ii=0;for(let k=0;k<12&&(y-1)*12+k<s.n;k++){const it=bal*r;const pr=m-it;ii+=it;pp+=pr;bal-=pr}out.push(`<tr><td>${y}년차</td><td>${fmtM(pp)}</td><td>${fmtM(ii)}</td><td>${fmtM(Math.max(bal,0))}</td></tr>`)}
+  $('sched').innerHTML=out.join('');
+}
+
+document.addEventListener('input',e=>{if(e.target.matches('input'))render()});
+$('m-loan').addEventListener('click',()=>{mode='loan';render()});
+$('m-lease').addEventListener('click',()=>{mode='lease';render()});
+$('termchips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){$('term').value=b.dataset.t;render()}});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const p=PRESETS[+b.dataset.p];$('rmin').value=p.lo;$('rmax').value=p.hi;render()}});
+$('tbody').addEventListener('click',e=>{const tr=e.target.closest('[data-n]');if(tr){$('term').value=tr.dataset.n;render()}});
+$('reset').addEventListener('click',()=>{apply(DEF);render();$('ok').textContent='처음 값으로 돌렸어요'});
+$('copy').addEventListener('click',async()=>{const t=$('copybox').value;try{await navigator.clipboard.writeText(t);$('ok').textContent='복사했어요';$('copybox').hidden=true}catch(e){$('copybox').hidden=false;$('copybox').select();$('ok').textContent='아래 글을 길게 눌러 복사하세요'}});
+
+apply(load());{const m=new URLSearchParams(location.search).get('mode');if(m==='lease'||m==='loan')mode=m}render();
+}
+</script>
+</body>
+</html>
