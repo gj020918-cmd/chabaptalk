@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>차밥토크 · 링크 모음</title>
+<meta name="description" content="중고차 할부·리스, 차 사기 전에 같이 따져요. 3분 진단·할부/리스 계산·전화 상담·월간 소식.">
+<link rel="icon" href="logo.png">
+<style>
+/* 인스타·스레드·틱톡 프로필 링크 하나로 쓰는 링크 모음 (인포크링크 같은 링크인바이오)
+   ?src=ig|th|tt|yt 로 들어오면 진단·계산 링크에 그대로 붙여 넘김 */
+:root{color-scheme:light;--y:#f3d250;--ink:#222;--g:#5f5f5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink);background:var(--y);word-break:keep-all}
+main{max-width:460px;margin:0 auto;padding:36px 18px 48px}
+.top{text-align:center;margin-bottom:22px}
+.top img{width:96px;height:96px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:block;margin:0 auto 12px}
+.top h1{font-size:24px;margin:0}
+.top p{margin:6px 0 0;font-size:15px}
+.top .who{display:inline-block;margin-top:10px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.l{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin-bottom:12px;text-decoration:none;color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.l:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.l i{font-style:normal;font-size:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--y);border:2px solid var(--ink);flex:none}
+.l b{display:block;font-size:17px}
+.l span{display:block;font-size:13px;color:var(--g)}
+.l.main{background:var(--ink);color:#fff}
+.l.main span{color:#ddd}
+.l.kakao i{background:#fee500}
+.sec{font-size:13px;font-weight:800;margin:22px 4px 10px;letter-spacing:.02em}
+.toons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.toons a{text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;text-align:center}
+.toons img{width:100%;aspect-ratio:4/5;object-fit:cover;border:2px solid var(--ink);border-radius:10px;display:block;background:#fff;margin-bottom:4px}
+.l:focus-visible,.toons a:focus-visible{outline:3px solid #2a6df4;outline-offset:3px}
+footer{text-align:center;font-size:12px;color:#5a4a00;margin-top:26px;line-height:1.6}
+</style></head>
+<body><main>
+ <div class="top">
+  <img src="logo.png" alt="차밥토크 로고">
+  <h1>차밥토크</h1>
+  <p>중고차 할부·리스, 목줄 잡히기 전에<br>차 사기 전에 같이 따져요</p>
+  <span class="who">저신용·회생 고객 구매 상담</span>
+ </div>
+
+ <a class="l main" data-src href="진단.html"><i>✅</i><div><b>3분 할부·리스 진단</b><span>내 점수 구간 금리 · 지금 준비할 것</span></div></a>
+ <a class="l" href="tel:010-7793-4806"><i>📞</i><div><b>전화로 바로 상담</b><span>받은 견적 들고 전화 주세요</span></div></a>
+ <a class="l" data-src href="계산기.html?mode=loan"><i>🧮</i><div><b>할부 계산</b><span>월 납입 말고 총 내는 돈</span></div></a>
+ <a class="l" data-src href="계산기.html?mode=lease"><i>🔑</i><div><b>리스 계산</b><span>월 리스료 · 인수까지 총액</span></div></a>
+ <a class="l kakao" href="http://pf.kakao.com/_KDqeX/friend" target="_blank" rel="noopener"><i>💬</i><div><b>월간 소식 받기 (카톡 채널)</b><span>이달의 할부 금리 · 중고차 특가</span></div></a>
+ <a class="l" data-src href="index.html#why"><i>❓</i><div><b>자주 묻는 "왜?"</b><span>"오늘만 이 조건" 왜 그런 걸까</span></div></a>
+
+ <div class="sec">만화 · 목줄 잡기</div>
+ <div class="toons">
+  <a data-src href="index.html#toons"><img src="1화_1.png" alt="">1화</a>
+  <a data-src href="index.html#toons"><img src="2화_1.png" alt="">2화</a>
+  <a data-src href="index.html#toons"><img src="3화_1.png" alt="">3화</a>
+ </div>
+
+ <footer>할부·리스 승인과 금리는 금융사가 정해요.<br>차밥토크는 대출·리스 상품을 판매하지 않아요.</footer>
+</main>
+<script>
+// 어디서 왔는지(?src=ig 등)를 진단·계산 링크에 그대로 붙임
+{
+ const src = new URLSearchParams(location.search).get('src');
+ if (src && /^[a-z]{2,6}$/.test(src)) document.querySelectorAll('a[data-src]').forEach(a => {
+  const [path, hash] = a.getAttribute('href').split('#');
+  a.href = path + (path.includes('?') ? '&' : '?') + 'src=' + src + (hash ? '#' + hash : '');
+ });
+}
+</script>
+</body></html>
