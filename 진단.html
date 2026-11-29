@@ -139,6 +139,23 @@ footer b{color:#fff}
  .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
  .todo{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
 }
+
+/* 온라인 상담 신청 */
+.apply{margin-top:22px;border-top:2px dashed var(--line);padding-top:20px}
+.apply h3{margin:0 0 4px}
+.apply .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.apply label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:700;margin-top:12px}
+.apply input[type=text],.apply input[type=tel],.apply select,.apply textarea{font:inherit;font-weight:400;border:2px solid var(--ink);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);width:100%}
+.apply textarea{min-height:80px;resize:vertical}
+.apply .agree{margin-top:14px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--g)}
+.apply .agree b{color:var(--ink)}
+.apply .agree label{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--ink);font-weight:700;cursor:pointer}
+.apply .agree input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.apply .agree ul{margin:8px 0 0;padding-left:18px}
+.apply .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.apply .msg{margin-top:12px;font-weight:700}
+.apply .done{background:#fff8d6;border:2px solid var(--ink);border-radius:14px;padding:16px;font-weight:700}
+@media (max-width:560px){.apply .row2{grid-template-columns:1fr}}
 </style></head>
 <body>
 <nav><div class="w">
@@ -292,6 +309,10 @@ footer b{color:#fff}
 <script>
 {
 // 나중에 채울 값 (index.html과 같게)
+// 온라인 상담 신청 저장소 (Supabase). 비어 있으면 신청 칸을 숨기고 전화 상담만 보여줘요.
+// publishable(anon) 키는 공개용 키라 페이지에 넣어도 돼요. secret 키는 절대 넣지 마세요.
+const SUPABASE_URL = 'https://fwwmfhpjqqgdlfkjercf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_neE9e4rrXgofijcgYTeoDg_7bHfZWZh';
 const BIZ_INFO = '소속 (주)굿카 · 자동차매매 종사원 강준우 · 사원증 번호 GC26-05115 (경기도자동차매매사업조합)';
 
 // 여신금융협회 중고차 할부 공시 2026.11 (계산기.html과 같은 값)
@@ -381,11 +402,68 @@ function render(){
   <h3>지금 할 일 ${todo.length}가지</h3>
   <ul class="todo">${todo.map(([b,t])=>`<li><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join('')}</ul>
   <p class="small">승인 여부를 예측하는 결과가 아니에요. 금리는 공시 기준 참고값이고, 실제 조건은 금융사 심사로 정해져요.</p>
-  <a class="btn k" href="tel:010-7793-4806">📞 전화로 바로 상담</a>`;
+  <a class="btn k" href="tel:010-7793-4806">📞 전화로 바로 상담</a>
+  ${SUPABASE_URL && SUPABASE_KEY ? applyForm() : ''}`;
  $('result').classList.add('on');
+ if (SUPABASE_URL && SUPABASE_KEY) $('apply').addEventListener('submit', sendApply);
  $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+
+// ── 온라인 상담 신청 ──
+function applyForm(){
+ return `<form class="apply" id="apply" novalidate>
+  <h3>전화가 부담스러우면 연락처를 남겨 주세요</h3>
+  <p class="small" style="margin:0">위 진단 답변이 함께 전달돼서 처음부터 다시 설명하지 않으셔도 돼요. 신청해도 대출·리스 심사는 진행되지 않아요.</p>
+  <div class="row2">
+   <label class="f">이름 (선택)<input type="text" name="name" maxlength="40" autocomplete="name"></label>
+   <label class="f">연락처 *<input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000" required></label>
+  </div>
+  <div class="row2">
+   <label class="f">연락 편한 시간<select name="best_time"><option>언제든 괜찮아요</option><option>오전 (9~12시)</option><option>오후 (12~6시)</option><option>저녁 6시 이후</option><option>주말</option></select></label>
+   <label class="f">희망 차량·예산 (선택)<input type="text" name="car" maxlength="80" placeholder="예: 아반떼, 1,500만 원"></label>
+  </div>
+  <label class="f">궁금한 점 (선택)<textarea name="memo" maxlength="500" placeholder="받은 견적이 있거나 걱정되는 점을 적어 주세요"></textarea></label>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="agree">
+   <label><input type="checkbox" name="consent" required> (필수) 개인정보 수집·이용에 동의해요</label>
+   <ul>
+    <li><b>수집 항목</b>: 연락처, 이름·희망 차량·궁금한 점(적은 경우), 연락 편한 시간, 위 진단 답변</li>
+    <li><b>목적</b>: 중고차 구매 상담 연락</li>
+    <li><b>보관 기간</b>: 상담이 끝나면 바로 파기 (연락이 닿지 않으면 6개월 뒤 파기)</li>
+    <li>동의 없이 딜러·금융사 등 다른 곳에 넘기지 않아요.</li>
+    <li>동의하지 않으셔도 돼요. 그 경우 위 전화 상담을 이용해 주세요. <a href="privacy.html" target="_blank">개인정보 처리방침</a></li>
+   </ul>
+  </div>
+  <button class="btn k" type="submit" style="margin-top:14px;width:100%">상담 신청 보내기</button>
+  <div class="msg" id="applyMsg" role="status"></div>
+ </form>`;
+}
+async function sendApply(e){
+ e.preventDefault();
+ const f = e.target, fd = new FormData(f), msg = $('applyMsg');
+ if (fd.get('website')) return;                       // 자동 입력 로봇
+ const phone = String(fd.get('phone')||'').trim();
+ if (!/^[0-9+\- ]{9,20}$/.test(phone) || phone.replace(/\D/g,'').length < 9) { msg.textContent = '연락처를 숫자로 정확히 적어 주세요.'; return f.phone.focus(); }
+ if (!fd.get('consent')) { msg.textContent = '개인정보 수집·이용에 동의해야 보낼 수 있어요.'; return; }
+ const last = +localStorage.chabapApplyAt || 0;
+ if (Date.now() - last < 60e3) { msg.textContent = '방금 보내셨어요. 잠시 뒤에 다시 시도해 주세요.'; return; }
+ const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = '보내는 중…';
+ const src = (new URLSearchParams(location.search).get('src') || 'web').slice(0, 20);
+ const body = { name: (fd.get('name')||'').trim() || null, phone, best_time: fd.get('best_time'), car: (fd.get('car')||'').trim() || null,
+   memo: (fd.get('memo')||'').trim() || null, src, consent: true, answers: { ...state } };
+ const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Prefer: 'return=minimal' };
+ if (SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + SUPABASE_KEY;   // 예전 anon 키 방식
+ try {
+  const r = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/leads', { method: 'POST', headers, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(r.status);
+  localStorage.chabapApplyAt = Date.now();
+  f.outerHTML = `<div class="apply"><div class="done">신청을 받았어요. ${/언제든/.test(body.best_time) ? '곧' : esc(body.best_time) + '에 맞춰'} 연락드릴게요.<br><span class="small" style="font-weight:400">급하시면 위 전화 버튼으로 바로 연락 주세요.</span></div></div>`;
+ } catch (err) {
+  btn.disabled = false; btn.textContent = '상담 신청 보내기';
+  msg.textContent = '보내지 못했어요. 잠시 뒤 다시 시도하거나 전화로 연락 주세요.';
+ }
+}
 
 if (BIZ_INFO) $('biz').textContent = BIZ_INFO;
 }
